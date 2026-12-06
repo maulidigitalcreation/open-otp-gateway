@@ -102,26 +102,36 @@ User-Agent: OtpGateway-Android/1.0
 
 ---
 
-## Quick Setup (Android App)
+## Quick Setup & Pre-Flight Checklist (Android Device)
 
-1. Build & install the APK from Android Studio (or `./gradlew assembleDebug`) onto an Android phone that stays connected to the internet.
-2. Open the **Settings** tab in the app:
+> **Recommended Hardware:** Use a **dedicated spare Android phone** kept plugged in on Wi-Fi/mobile data with an active SIM card for your gateway number.
+
+1. **Install the App:**
+   - Download the APK from **GitHub Releases** (if published) **or** open this repo in Android Studio and build via `./gradlew assembleDebug`.
+2. **Configure API Settings (`Settings` Tab):**
    - Enter your **Server API Link** (always use `https://` in production).
    - Enter your **Secret Key (Bearer Token)** — must match `BOT_WEBHOOK_SECRET` on your server.
    - Tap **Save** and **Test API Link**.
-3. Grant the required permissions in **Settings**:
-   - **Notification Listener** (for WhatsApp / WA Business / Telegram / Messages)
-   - **SMS Reader** (`RECEIVE_SMS` & `READ_SMS`)
-   - **Unrestricted Battery** (prevents Android Doze from killing the service)
+3. **Grant All Required Permissions (`Settings` Tab Live Status Check):**
+   - **Notification Listener** — Required for WhatsApp, WA Business, Telegram, and SMS notifications.
+   - **SMS Reader (`RECEIVE_SMS` & `READ_SMS`)** — Reads incoming SMS directly in the background (more reliable than notifications alone).
+   - **Unrestricted Battery (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`)** — Exempts the app from Android Doze/Battery Saver. On Xiaomi/Oppo/Vivo/Samsung devices, also enable **AutoStart / Lock in Recents**.
+   - **24/7 Keep-Alive Service (`GatewayKeepAliveService`)** — Runs a persistent foreground `dataSync` notification and auto-restarts on `BOOT_COMPLETED`.
 
 ---
 
-## Security Notes
+## Reliability, Limitations & Security
 
-- Always use **`https://`** for your Webhook URL in production.
-- Never hardcode secrets in source code or commit `.env` / `.jks` keystore files.
-- Always verify `senderNumber` on your backend against the user's registered phone number so one user cannot verify another user's account.
-- Rate-limit `/v1/otp/start` (e.g. max 1 initial + 2 QR regenerations) on your backend.
+- **Notification Listener Caveats (WhatsApp / Telegram):**
+  - Android Notification Listener can occasionally miss messages if notifications are manually dismissed, bundled by the OS, or killed by aggressive OEM battery savers.
+  - **Best Practice:** Always keep the **SMS channel** enabled as primary (`SMS_RECEIVED` BroadcastReceiver) and WhatsApp as fallback, and verify the green permission indicators in the app's **Settings** tab.
+- **Webhook Retry Behavior:**
+  - `OtpVerificationProcessor` performs an immediate `POST` and automatically **retries once (`postWithSingleRetry`)** on transient network or server failures.
+  - Failed deliveries are recorded in the in-app **Logs** tab (there is no persistent disk offline queue yet; if a backend is down for an extended period, users can click **Regenerate QR** on your website).
+- **Replay, TTL & Rate-Limiting (Backend Responsibility):**
+  - Always enforce a strict **TTL** (e.g., 10 minutes), **single-use** status check (reject codes already marked `VERIFIED` — see `backend-examples/`), **sender number matching**, and **rate-limiting** (e.g., max 1 initial + 2 QR regenerations per number) on `/v1/otp/start`.
+- **Transport Security:**
+  - Always use **`https://`** in production and never hardcode secrets or commit `.env` / `.jks` keystore files.
 
 ---
 

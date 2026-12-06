@@ -84,6 +84,7 @@ export default {
         .bind(code).first()) as any;
 
       if (!row) return new Response(JSON.stringify({ success: false, error: 'Not found' }), { status: 404, headers });
+      if (row.status === 'VERIFIED') return new Response(JSON.stringify({ success: false, error: 'Already used' }), { status: 409, headers });
       if (Date.now() > Number(row.expires_at)) return new Response(JSON.stringify({ success: false, error: 'Expired' }), { status: 410, headers });
       const expected = String(row.mobile_number);
       if (senderDigits !== expected && !senderDigits.endsWith(expected) && !expected.endsWith(senderDigits)) {

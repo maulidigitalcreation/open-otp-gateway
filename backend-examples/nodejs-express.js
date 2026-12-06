@@ -45,6 +45,7 @@ app.post('/v1/otp/verify', (req, res) => {
   const code = match[0].toUpperCase();
   const entry = pendingOtps.get(code);
   if (!entry) return res.status(404).json({ error: 'Not found' });
+  if (entry.status === 'VERIFIED') return res.status(409).json({ error: 'Already used' });
   if (Date.now() > entry.expiresAt) return res.status(410).json({ error: 'Expired' });
   if (senderDigits !== entry.mobile && !senderDigits.endsWith(entry.mobile) && !entry.mobile.endsWith(senderDigits)) {
     return res.status(403).json({ error: 'Sender mismatch' });
