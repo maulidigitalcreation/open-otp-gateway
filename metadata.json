@@ -1,0 +1,8 @@
+{
+  "name": "OTP Gateway",
+  "description": "White-label reverse-OTP verification gateway for SMS, WhatsApp, WhatsApp Business, and Telegram that forwards verification codes to your webhook.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

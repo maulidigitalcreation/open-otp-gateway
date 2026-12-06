@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">OTP Gateway</string>
+    <string name="nav_logs">Logs</string>
+    <string name="nav_settings">Settings</string>
+    <string name="notification_listener_label">OTP Gateway Listener</string>
+    <string name="keep_alive_channel_name">OTP Gateway Background Service</string>
+    <string name="keep_alive_channel_desc">Keeps SMS, WhatsApp, and Telegram OTP forwarding active 24/7 without battery saver interruption.</string>
+</resources>
